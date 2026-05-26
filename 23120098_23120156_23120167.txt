@@ -1,0 +1,19 @@
+ĐỒ ÁN MÔN HỌC THỊ GIÁC MÁY TÍNH (COMPUTER VISION)
+Đề tài: Topic 2.5 - Ball Detection and Tracking in Sports Video
+Trường: Đại học Khoa học Tự nhiên, ĐHQG-HCM
+
+Nhóm sinh viên thực hiện:
+1. Hoàng Kim Trí - MSSV: 23120098
+2. Đỗ Trần Minh Phúc - MSSV: 23120156
+3. Nguyễn Gia Thịnh - MSSV: 23120167
+
+ĐƯỜNG LINK GOOGLE DRIVE TẢI THƯ MỤC ĐỒ ÁN (23120098_23120156_23120167):
+[DÁN ĐƯỜNG LINK THƯ MỤC GOOGLE DRIVE CỦA BẠN VÀO ĐÂY]
+
+Lưu ý khi chấm bài:
+- Thư mục Google Drive được chia sẻ ở chế độ "Bất kỳ ai có liên kết đều có thể xem/tải xuống".
+- Thư mục nộp bài bao gồm các thư mục con: 
+  + Report: Báo cáo chi tiết.
+  + Source: Mã nguồn hoàn chỉnh kèm file requirements.txt và test script.
+  + Presentation: Slide báo cáo thuyết trình.
+  + Demo: Video kết quả chạy demo thực nghiệm thực tế trên sân bóng.

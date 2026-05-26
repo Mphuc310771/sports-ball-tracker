@@ -1,0 +1,22 @@
+# YOLO weights
+*.pt
+yolov8s.pt
+
+# Python caches
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Local runs and temporary outputs
+runs/
+output.mp4
+synthetic_output.mp4
+synthetic_input.mp4
+
+# IDE files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
