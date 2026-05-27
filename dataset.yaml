@@ -1,0 +1,8 @@
+# File cấu hình dataset mẫu cho Ball Detection
+path: d:\Code\HKII-2026\CV-TH\data  # Thư mục gốc chứa data (tuyệt đối)
+train: images/train  # Thư mục chứa ảnh train
+val: images/val  # Thư mục chứa ảnh validation
+
+# Định nghĩa các class
+names:
+  0: ball

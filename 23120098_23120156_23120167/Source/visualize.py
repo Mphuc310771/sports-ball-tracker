@@ -31,16 +31,17 @@ class Visualizer:
         num_stats = len(stats) if stats else 0
         panel_h = 30 + 18 * (num_stats + 1)
         
-        # Tạo lớp overlay bán trong suốt
-        overlay = frame.copy()
-        cv2.rectangle(overlay, (15, 15), (15 + panel_w, 15 + panel_h), (30, 30, 30), -1)
+        # Tối ưu hóa: chỉ trích xuất vùng cục bộ để vẽ overlay và blend màu
+        x1, y1 = 15, 15
+        x2, y2 = x1 + panel_w, y1 + panel_h
         
-        # Thêm viền mỏng sáng màu cho panel
-        cv2.rectangle(overlay, (15, 15), (15 + panel_w, 15 + panel_h), (100, 100, 100), 1)
+        sub_frame = frame[y1:y2, x1:x2]
+        overlay = sub_frame.copy()
+        cv2.rectangle(overlay, (0, 0), (panel_w, panel_h), (30, 30, 30), -1)
+        cv2.rectangle(overlay, (0, 0), (panel_w, panel_h), (100, 100, 100), 1)
         
-        # Trộn overlay vào frame gốc
         alpha = 0.5
-        cv2.addWeighted(overlay, alpha, frame, 1 - alpha, 0, frame)
+        cv2.addWeighted(overlay, alpha, sub_frame, 1 - alpha, 0, sub_frame)
         
         # Font size tỷ lệ theo độ rộng panel
         font_scale_title = max(0.35, panel_w / 600.0)
@@ -107,20 +108,34 @@ class Visualizer:
             # Vẽ đường nối các tâm có độ mờ nhạt dần
             num_points = len(points)
             if num_points > 1:
+                # Tối ưu hóa: Crop cục bộ quanh toàn bộ quỹ đạo của bóng để vẽ và blend cục bộ
+                all_x = [pt[0] for pt in points]
+                all_y = [pt[1] for pt in points]
+                
+                min_x = max(0, min(all_x) - 10)
+                max_x = min(frame.shape[1], max(all_x) + 10)
+                min_y = max(0, min(all_y) - 10)
+                max_y = min(frame.shape[0], max(all_y) + 10)
+                
+                if (max_x - min_x) > 5 and (max_y - min_y) > 5:
+                    sub_frame = frame[min_y:max_y, min_x:max_x]
+                    
+                    for i in range(1, num_points):
+                        pt1_loc = (points[i - 1][0] - min_x, points[i - 1][1] - min_y)
+                        pt2_loc = (points[i][0] - min_x, points[i][1] - min_y)
+                        
+                        # Tính toán độ dày và độ mờ dựa trên vị trí thời gian (điểm cũ mờ hơn)
+                        alpha = float(i) / num_points
+                        thickness = int(1 + 3 * alpha)
+                        
+                        # Tạo màu sắc nhạt dần bằng alpha blending cục bộ
+                        overlay_loc = sub_frame.copy()
+                        cv2.line(overlay_loc, pt1_loc, pt2_loc, self.trail_color, thickness, cv2.LINE_AA)
+                        cv2.addWeighted(overlay_loc, alpha, sub_frame, 1 - alpha, 0, sub_frame)
+                
+                # Vẽ điểm tròn nhỏ tại các nút trực tiếp lên frame gốc
                 for i in range(1, num_points):
-                    pt1 = points[i - 1]
                     pt2 = points[i]
-                    
-                    # Tính toán độ dày và độ mờ dựa trên vị trí thời gian (điểm cũ mờ hơn)
-                    alpha = float(i) / num_points
-                    thickness = int(1 + 3 * alpha)
-                    
-                    # Tạo màu sắc nhạt dần bằng alpha blending
-                    overlay = frame.copy()
-                    cv2.line(overlay, pt1, pt2, self.trail_color, thickness, cv2.LINE_AA)
-                    cv2.addWeighted(overlay, alpha, frame, 1 - alpha, 0, frame)
-                    
-                    # Vẽ điểm tròn nhỏ tại các nút
                     if i == num_points - 1:
                         # Điểm hiện tại vẽ to hơn để nhấn mạnh đầu quỹ đạo
                         cv2.circle(frame, pt2, 4, self.trail_color, -1)

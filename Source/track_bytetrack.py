@@ -149,9 +149,13 @@ class STrack:
 
     def predict(self):
         """Dự đoán vị trí tiếp theo bằng Kalman Filter"""
+        # Lưu lại ma trận Q gốc để tránh tích lũy lũy thừa
+        q_original = self.kalman_filter.Q.copy()
         if self.state != 1:  # Nếu track bị Lost, tăng nhiễu dự đoán
             self.kalman_filter.Q *= 1.5
         self.kalman_filter.predict()
+        # Khôi phục lại ma trận Q gốc
+        self.kalman_filter.Q = q_original
         self.mean = self.kalman_filter.x.reshape(-1)
         self.covariance = self.kalman_filter.P
 
@@ -416,11 +420,26 @@ def interpolate_tracks(tracked_results_history, max_gap=15):
         for m_info in merged_tracks:
             # Nếu track này bắt đầu sau khi track kia kết thúc và khoảng trống giữa chúng <= max_gap
             if info['start'] > m_info['end'] and (info['start'] - m_info['end']) <= max_gap:
-                # Gộp lịch sử frame và cập nhật frame kết thúc
-                m_info['frames'].update(info['frames'])
-                m_info['end'] = info['end']
-                matched = True
-                break
+                # Kiểm tra khoảng cách không gian giữa điểm cuối của track cũ và điểm đầu của track mới
+                last_frame = m_info['end']
+                first_frame = info['start']
+                box_last = m_info['frames'][last_frame]
+                box_first = info['frames'][first_frame]
+                
+                cx_last = (box_last[0] + box_last[2]) / 2.0
+                cy_last = (box_last[1] + box_last[3]) / 2.0
+                cx_first = (box_first[0] + box_first[2]) / 2.0
+                cy_first = (box_first[1] + box_first[3]) / 2.0
+                
+                spatial_dist = np.sqrt((cx_last - cx_first)**2 + (cy_last - cy_first)**2)
+                
+                # Chỉ cho phép gộp nếu khoảng cách di chuyển hợp lý (ví dụ <= 300 pixel)
+                if spatial_dist <= 300.0:
+                    # Gộp lịch sử frame và cập nhật frame kết thúc
+                    m_info['frames'].update(info['frames'])
+                    m_info['end'] = info['end']
+                    matched = True
+                    break
         if not matched:
             merged_tracks.append(info)
             
